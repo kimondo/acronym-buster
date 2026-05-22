@@ -1,0 +1,26 @@
+import React, { useState } from 'react'
+import data from './data/acronyms.json'
+
+export default function App(){
+ const [text,setText]=useState('')
+ const [expanded,setExpanded]=useState(new Set())
+ const found=data.filter(d=>text.toUpperCase().includes(d.acronym))
+ const insert=(item)=>{
+   if(expanded.has(item.acronym)) return
+   const regex=new RegExp(`\b${item.acronym}\b`)
+   setText(prev=>prev.replace(regex, item.meaning+" ("+item.acronym+")"))
+   setExpanded(prev=>new Set(prev).add(item.acronym))
+ }
+ return(
+  <div style={{padding:20,maxWidth:800,margin:'auto'}}>
+   <h1>WASH Acronym Tool</h1>
+   <textarea value={text} onChange={e=>setText(e.target.value)} style={{width:'100%',height:150}} />
+   <h3>Detected</h3>
+   {found.map((f,i)=>(
+    <div key={i} style={{display:'flex',justifyContent:'space-between'}}>
+     <span>{f.acronym} — {f.meaning}</span>
+     <button onClick={()=>insert(f)}>Insert</button>
+    </div>
+   ))}
+  </div>
+ )}
