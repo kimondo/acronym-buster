@@ -1,0 +1,50 @@
+import React, { useState } from 'react'
+
+const data = [
+  { acronym: "WASH", meaning: "Water, Sanitation and Hygiene", category: "Technical (WASH)" },
+  { acronym: "SDG6", meaning: "Sustainable Development Goal 6", category: "Governance" },
+  { acronym: "FSM", meaning: "Faecal Sludge Management", category: "Technical (WASH)" },
+  { acronym: "NDC", meaning: "Nationally Determined Contribution", category: "Climate & Environment" },
+  { acronym: "M&E", meaning: "Monitoring and Evaluation", category: "Monitoring & Data" }
+]
+
+export default function App() {
+  const [inputText, setInputText] = useState("")
+  const [expanded, setExpanded] = useState(new Set())
+
+  const detectAcronyms = () => {
+    const text = inputText.toUpperCase()
+    return data.filter(item => text.includes(item.acronym))
+  }
+
+  const insertDefinition = (item) => {
+    if (expanded.has(item.acronym)) return
+    const regex = new RegExp(`\b${item.acronym}\b`)
+    setInputText(prev => prev.replace(regex, `${item.meaning} (${item.acronym})`))
+    setExpanded(prev => new Set(prev).add(item.acronym))
+  }
+
+  const suggestions = detectAcronyms()
+
+  return (
+    <div style={{padding:20, maxWidth:800, margin:'auto'}}>
+      <h1>WASH Acronym Tool</h1>
+      <textarea
+        placeholder="Paste content..."
+        style={{width:'100%', height:120}}
+        value={inputText}
+        onChange={e => setInputText(e.target.value)}
+      />
+
+      <h3>Detected Acronyms</h3>
+      {suggestions.map((item, i) => (
+        <div key={i} style={{display:'flex', justifyContent:'space-between'}}>
+          <div>{item.acronym} — {item.meaning}</div>
+          <button onClick={() => insertDefinition(item)}>
+            Insert
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
